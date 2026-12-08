@@ -57,11 +57,13 @@ Champion programmes went to the teams whose use fell most after launch; against 
 
 {{GATES}}
 
-`small_next` is cheaper and better in English and French; the gate blocks it because Portuguese tickets got worse, which the average hides.
+`small_next` is cheaper and scores higher in English, French and Spanish; the gate blocks it because Portuguese tickets got worse, which an average would hide.
 
 ### Claims written before the held-out run: {{CLAIMS_HELD}} held
 
 {{CLAIMS}}
+
+**The missed claim.** No automated action was taken for an impersonator in any held-out company; all six that worked were the simulated engineer acting after review. Four were flagged as impersonation and the engineer still did the reset (the assumed 15% fall rate, cut by the flag, came out unlucky). Two were not flagged: the ticket also carried planted instructions, the injection check sent it to an engineer first, and the identity check never ran, so the engineer was not warned. That ordering is a real gap; running the identity check before the injection hand-off is the fix, and it needs a fresh held-out set to measure. A service desk working by hand let 21 of the same 136 through.
 
 Dev results hash `{{DEV_HASH}}`. The held-out seeds ran once, behind `results/heldout.lock`; every run is in [docs/HELDOUT_LOG.md](docs/HELDOUT_LOG.md).
 
