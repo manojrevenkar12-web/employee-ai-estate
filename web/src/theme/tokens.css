@@ -1,0 +1,31 @@
+:root {
+  --paper: #f3f5f7;
+  --panel: #ffffff;
+  --ink: #1c2230;
+  --muted: #5a6274;
+  --rule: #d8dde5;
+  --signal: #2d5bff;
+  --signal-soft: #e5ebff;
+  --allowed: #1f7a4d;
+  --allowed-soft: #dff1e7;
+  --refused: #b42318;
+  --refused-soft: #fbe3e0;
+  --waiting: #9a5a07;
+  --waiting-soft: #fbeedb;
+  --font: "Figtree Variable", system-ui, sans-serif;
+  --step--1: 0.875rem;
+  --step-0: 1rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.2rem;
+  --step-4: 3.1rem;
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 40px;
+  --s7: 64px;
+  --radius: 10px;
+  --radius-chip: 999px;
+}

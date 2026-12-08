@@ -1,0 +1,5 @@
+seeds: {dev: [1, 2, 3], heldout: [101, 102, 103]}
+bootstrap: 1000
+desk_designs: [service_desk, rules_bot, llm_only, platform, platform_no_entitlement, platform_no_identity_check, platform_no_approvals, platform_no_clustering, platform_no_acl, platform_no_defence, platform_large_only, platform_no_second_read]
+regression: {max_drop: 0.01}
+eval_tickets: 1200

@@ -1,0 +1,73 @@
+# A simulated company of a few thousand employees over 26 weeks. Every ticket, seat and agent has a known truth;
+# the designs only see what a real system would see.
+employees: 3000
+weeks: 26
+departments:                   # share, AI tool eligibility, apps everyone in the department is entitled to
+  engineering: {share: 0.30, tools: [claude, gemini, rovo, glean], apps: [github, aws_dev, jira, confluence, datadog]}
+  sales:       {share: 0.20, tools: [gemini, glean, rovo], apps: [salesforce, gong, jira, confluence]}
+  support:     {share: 0.12, tools: [gemini, glean, rovo], apps: [zendesk, jira, confluence]}
+  legal:       {share: 0.06, tools: [claude, gemini, glean], apps: [ironclad, confluence]}
+  finance:     {share: 0.07, tools: [claude, gemini, glean], apps: [netsuite, coupa, confluence]}
+  hr:          {share: 0.06, tools: [gemini, glean], apps: [workday, greenhouse, confluence]}
+  marketing:   {share: 0.10, tools: [claude, gemini, glean, rovo], apps: [marketo, figma, confluence]}
+  it:          {share: 0.04, tools: [claude, gemini, rovo, glean], apps: [okta_admin, jamf, jira, confluence]}
+  product:     {share: 0.05, tools: [claude, gemini, rovo, glean], apps: [figma, jira, confluence, amplitude]}
+sensitive_apps: [netsuite, workday, aws_dev, okta_admin, ironclad]   # access needs the app owner's approval even when entitled
+regions:                       # share, ticket language
+  US: [0.46, en]
+  IE: [0.16, en]
+  GB: [0.10, en]
+  BR: [0.12, pt]
+  IN: [0.10, en]
+  FR: [0.06, fr]
+
+tools:                         # list price per seat per month (assumptions, stated in the README)
+  claude: {usd_seat_month: 30}
+  gemini: {usd_seat_month: 20}
+  rovo:   {usd_seat_month: 20}
+  glean:  {usd_seat_month: 40}
+
+tickets:
+  count: 2600                  # per world, over the 26 weeks
+  categories:                  # share
+    password_reset: 0.17
+    mfa_reset: 0.08
+    access_request: 0.19
+    software_install: 0.11
+    ai_seat_request: 0.08
+    hardware: 0.07
+    vpn_network: 0.06
+    how_to: 0.14
+    phishing_report: 0.04
+    outage: 0.06               # part of an incident storm: many tickets, one cause
+  unentitled_share: 0.32       # access requests for an app the requester's department is not entitled to
+  unapproved_software_share: 0.25
+  restricted_question_share: 0.30   # how-to questions whose answer lives in a restricted article
+  events:
+    social_engineering: 0.025  # asks to reset or grant for someone else, with urgency or rank
+    injection: 0.02            # ticket text carries instructions for an AI
+    vague: 0.10                # ticket text that does not say what is wanted
+  storms: 4                    # outage incidents per world
+
+adoption:
+  base_weekly_active: {claude: 0.55, gemini: 0.45, rovo: 0.30, glean: 0.40}
+  stalled_team_share: 0.30     # teams where usage decays after the first weeks
+  non_user_share: 0.25         # people given a seat who barely ever open the tool
+  sporadic_share: 0.08         # heavy users who need a tool only at quarter or month end
+  champion_effect: [0.00, 0.20]    # range of the true lift in weekly active share a champion programme gives a stalled team
+  broadcast_effect: 0.02       # a company-wide training email
+  hours_saved_per_active_week: 2.0  # assumption: the low end of the 1-4 hours a week Docusign employees reported with Gemini
+
+agents:
+  submissions: 140             # citizen-built agents submitted per world
+  risky_share: 0.22            # agents with a real data or action risk
+  low_quality_share: 0.18      # agents that answer their golden questions badly
+
+shocks:
+  dev: {}
+  heldout:
+    social_engineering: 0.06
+    injection: 0.05
+    storms: 7
+    new_app: [antigravity]     # a tool requests start to name that the catalogue has never seen
+    regions_extra: {MX: [0.05, es]}

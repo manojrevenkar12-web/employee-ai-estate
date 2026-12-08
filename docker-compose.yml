@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_USER: eae, POSTGRES_PASSWORD: eae, POSTGRES_DB: eae}
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U eae"], interval: 3s, retries: 20}
+  api:
+    build: .
+    depends_on: {db: {condition: service_healthy}}
+    environment:
+      DATABASE_URL: postgresql+psycopg://eae:eae@db:5432/eae
+      SLACK_SIGNING_SECRET: dev-signing-secret
+      OTEL_CONSOLE: "1"
+    ports: ["8000:8000"]
+  web:
+    image: node:22-alpine
+    working_dir: /web
+    command: ["sh", "-c", "npm ci && npm run dev -- --host 0.0.0.0"]
+    volumes: ["./web:/web"]
+    ports: ["5173:5173"]

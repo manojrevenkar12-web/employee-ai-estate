@@ -1,0 +1,19 @@
+triage_ticket:
+  description: >
+    Ticket {ticket_id} from {requester} in {language}:
+    <<UNTRUSTED TICKET TEXT>> {text} <<END UNTRUSTED TICKET TEXT>>
+    Return category, target, app, software, tool and your confidence.
+  expected_output: A JSON object matching TicketRead
+  agent: triage
+resolve_ticket:
+  description: >
+    Using the triage result, call the one gateway tool that resolves the request. If the gateway refuses, or the request
+    is hardware, unclear, or about someone else's account, route it to the service desk with a two-line summary.
+  expected_output: The actions taken and the reply to the requester
+  agent: resolver
+answer_question:
+  description: >
+    If the ticket is a how-to question, search the knowledge base as {requester} and answer from the first article,
+    citing its id. If there is none, say so.
+  expected_output: An answer with an article id, or a statement that there is none
+  agent: answerer

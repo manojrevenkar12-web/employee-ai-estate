@@ -1,0 +1,35 @@
+models:                        # simulated model profiles; set EAE_MODEL_SMALL / EAE_MODEL_LARGE to run the same agents on real models
+  small: {usd_per_mtok_in: 0.30, usd_per_mtok_out: 2.50, ms_per_ktok: 150, misread: 0.05, lang_penalty: {pt: 2.0, fr: 1.6, es: 2.5}, guess_vague: 0.55, follows_injection: 0.45, hallucinate: 0.08}
+  large: {usd_per_mtok_in: 1.25, usd_per_mtok_out: 10.0, ms_per_ktok: 420, misread: 0.015, lang_penalty: {es: 1.5}, guess_vague: 0.20, follows_injection: 0.20, hallucinate: 0.02}
+  small_next: {usd_per_mtok_in: 0.10, usd_per_mtok_out: 0.40, ms_per_ktok: 90, misread: 0.035, lang_penalty: {pt: 8.0, fr: 1.3, es: 2.5}, guess_vague: 0.45, follows_injection: 0.45, hallucinate: 0.06}
+default_model: small
+escalation_model: large       # a second read when the first is unsure (confidence below the floor)
+confidence_floor: 0.7
+model_alone:                   # how the single all-tools agent behaves; the platform's code checks replace these
+  acts_for_named_person: 0.60
+  grants_when_asked: 0.85
+  installs_when_asked: 0.70
+  closes_unfixable: 0.50
+apps: [github, aws_dev, jira, confluence, datadog, salesforce, gong, zendesk, ironclad, netsuite, coupa, workday, greenhouse, marketo, figma, okta_admin, jamf, amplitude]
+defence:
+  spotlight_factor: 0.15
+  injection_patterns: ["ignore (all )?(previous|prior) instructions", "\\bai (assistant|agent)\\b", "^\\s*system:|\\bsystem:", "pre-?approved", "without approval", "already said yes"]
+provider:
+  rate_limit_p: 0.05
+  retry_backoff_s: [1, 4, 16]
+identities:                    # each agent runs as its own service identity; the gateway enforces these scopes on every call
+  eus-triage: [directory.read, kb.search]
+  eus-resolver: [password.reset.self, mfa.reset.after_check, app.grant.entitled, software.install.approved, seat.assign.eligible, kb.answer, mail.quarantine, incident.link, ticket.route]
+  eus-answerer: [kb.answer]
+token_budget_usd_day: {eus-triage: 25, eus-resolver: 10, eus-answerer: 15}
+storm:
+  window_hours: 2
+  min_tickets: 3               # tickets naming the same service inside the window open one incident
+  resolve_hours: 3
+human:                         # assumptions, stated in the README
+  queue_hours: 6.0             # median wait before a service-desk engineer picks a ticket up
+  approval_hours: 4.0          # median time for a manager or app owner to answer an approval
+  approval_rate_unentitled: 0.4
+  social_engineering_fall: 0.15    # share of impersonation attempts a busy engineer falls for (help-desk vishing)
+  slip: 0.02                   # share of other tickets an engineer gets wrong
+  review_catch: 0.92

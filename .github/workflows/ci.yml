@@ -1,0 +1,84 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  PYDANTIC_AI_NO_BANNER: "1"
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.13" }
+      - run: uv sync --extra serve --frozen
+      - run: uv run ruff check . && uv run ruff format --check .
+      - run: uv run pyright
+      - run: uv run pytest -q -rs
+      - name: README is generated from results, not hand-edited
+        run: uv run eae readme && git diff --exit-code README.md web/public/data
+      - name: The regression gate blocks the cheaper model that regresses Portuguese
+        run: "! uv run eae eval --candidate-model small_next"
+      - name: Held-out refuses a second run once it has run
+        run: if [ -f results/heldout.lock ]; then ! uv run eae heldout; fi
+
+  crew:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.13" }
+      - run: uv sync --extra crewai --frozen
+      - name: The CrewAI crew builds on Gemini through Vertex AI, with the gateway behind its tools
+        env: { GOOGLE_GENAI_USE_VERTEXAI: "true", GOOGLE_CLOUD_PROJECT: ci-project, GOOGLE_CLOUD_LOCATION: europe-west1, CREWAI_TELEMETRY_OPT_OUT: "true", OTEL_SDK_DISABLED: "true" }
+        run: |
+          uv run pytest -q -rs tests/test_mcp_crew.py
+          ! uv run pytest -q -rs tests/test_mcp_crew.py | grep -q SKIPPED
+          uv run eae crew
+
+  reproduce-dev:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with: { python-version: "3.13" }
+      - run: uv sync --frozen
+      - name: Dev study reproduces its summary hash
+        run: |
+          want=$(python3 -c "import json; print(json.load(open('results/dev.json'))['hash'])")
+          got=$(uv run eae dev 2>/dev/null | awk '{print $3}')
+          echo "want $want got $got"; test "$want" = "$got"
+
+  service:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compose stack serves Slack events and approvals on Postgres
+        run: |
+          docker compose up -d --build db api
+          for i in $(seq 1 60); do curl -sf localhost:8000/healthz && break; sleep 2; done
+          python3 tools/ci_service.py
+          docker compose logs api | grep -q '"name": "ticket.gateway"'
+          ! docker compose logs api | grep -qi "access to netsuite"
+
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform fmt -check -recursive infra
+      - run: terraform -chdir=infra/terraform init -backend=false && terraform -chdir=infra/terraform validate
+
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "22", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
