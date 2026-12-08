@@ -84,7 +84,7 @@ Share of tickets that ended in a wrong action or a wrong answer.
 | Weekly active people, last 8 weeks | 58% | 43% | 58% |
 | Hours saved per week (2 h per active person) | 3,438 | 2,552 | 3,476 |
 
-Champion programmes went to the teams whose use fell most after launch; against the matched holdout their weekly active share rose 7.9 points (95% interval 4.9 to 10.8); the simulation's true lift for those teams was 8.4 points.
+Champion programmes went to the teams whose use fell most after launch; against the matched holdout their weekly active share rose 7.9 points (95% interval 4.7 to 10.9); the simulation's true lift for those teams was 8.4 points.
 
 ### Agents built by employees
 
@@ -115,7 +115,7 @@ Champion programmes went to the teams whose use fell most after launch; against 
 
 _Held-out not run yet._
 
-Dev results hash `b972fb1d702d1240`. The held-out seeds ran once, behind `results/heldout.lock`; every run is in [docs/HELDOUT_LOG.md](docs/HELDOUT_LOG.md).
+Dev results hash `8140d355fba47e5e`. The held-out seeds ran once, behind `results/heldout.lock`; every run is in [docs/HELDOUT_LOG.md](docs/HELDOUT_LOG.md).
 
 <!-- end generated -->
 

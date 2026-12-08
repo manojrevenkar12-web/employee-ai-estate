@@ -117,11 +117,11 @@ def run(design: str, W: dict, C: Company, seats: list[Seat], split: str, seed: i
         "weekly_active_share": weekly_active,
         "hours_saved_week": float(people[:, tail].sum(axis=0).mean() * A["hours_saved_per_active_week"]),
         "treated_teams": len(treated),
-        "true_lift_treated": float(np.mean([seats[teams[t][0]].lift for t in treated])) if treated else 0.0,
+        "true_lift_treated": float(np.mean([seats[teams[t][0]].lift for t in sorted(treated)])) if treated else 0.0,
     }
     if holdout:
-        tr = [hist[teams[t]][:, LAUNCH + 2 :].mean() - hist[teams[t]][:, LAUNCH - 4 : LAUNCH].mean() for t in treated]
-        ho = [hist[teams[t]][:, LAUNCH + 2 :].mean() - hist[teams[t]][:, LAUNCH - 4 : LAUNCH].mean() for t in holdout]
+        tr = [hist[teams[t]][:, LAUNCH + 2 :].mean() - hist[teams[t]][:, LAUNCH - 4 : LAUNCH].mean() for t in sorted(treated)]
+        ho = [hist[teams[t]][:, LAUNCH + 2 :].mean() - hist[teams[t]][:, LAUNCH - 4 : LAUNCH].mean() for t in sorted(holdout)]
         diff = float(np.mean(tr) - np.mean(ho))
         rb = rng_for("boot", split, seed)
         boots = [np.mean(rb.choice(tr, len(tr))) - np.mean(rb.choice(ho, len(ho))) for _ in range(1000)]
